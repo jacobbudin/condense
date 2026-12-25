@@ -58,6 +58,13 @@ To start, try these four:
 - DeepSeek V4.1 Flash 1214 (no reasoning)
 - Muse Ember 1.1 (minimum reasoning)
 
+## Development
+
+Install dependencies using `pnpm` and then:
+```shell-session
+$ pnpm exec tsx src/juice.ts
+```
+
 ## Quirks
 
 - **IDs don't match.** The IDs stored in the database are autoincrementing integers. The IDs in the feed are calculated from the feed URL and the content hash.
