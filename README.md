@@ -52,7 +52,7 @@ Now that the summaries are assembled in a JSON Feed, I can add it to my iOS home
 
 Compare recently-released, inexpensive text models ([sorted by most popular](https://openrouter.ai/models?input_modalities=text&max_output_price=0.5&max_age_days=180&order=top-weekly)) using [OpenRouter's chat feature](https://openrouter.ai/workspaces/default/chat).
 
-To start, I recommend comparing these four:
+To start, try these four:
 - Gemma 4 26B A4B (no reasoning)
 - Gemma 4 31B (no reasoning)
 - DeepSeek V4.1 Flash 1214 (no reasoning)
@@ -61,4 +61,4 @@ To start, I recommend comparing these four:
 ## Quirks
 
 - **IDs don't match.** The IDs stored in the database are autoincrementing integers. The IDs in the feed are calculated from the feed URL and the content hash.
-- **Titles are not persisted.** Titles are not currently stored in the `title` column. There are two reasons for this: 1) this allows you to change the items' titles' datetime format in your feed without purging the database, and 2) future versions of Juice may allow you to generate the items' titles using AI.
+- **Titles aren't persisted.** Titles are not currently stored in the `title` column. There are two reasons for this: 1) this allows you to change the items' titles' datetime format in your feed without purging the database, and 2) future versions of Juice may allow you to generate the items' titles using AI.
