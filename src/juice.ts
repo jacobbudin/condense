@@ -7,7 +7,6 @@ import { OpenRouter } from "@openrouter/sdk";
 import { DateTime } from 'luxon';
 import TurndownService from 'turndown';
 import { ChatRequestReasoning, ChatRequestReasoningEffort } from '@openrouter/sdk/models';
-import { checkExists } from './http';
 import dotenv from 'dotenv';
 dotenv.config();
 
