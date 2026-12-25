@@ -1,6 +1,6 @@
 # Juice
 
-Juice scrapes web content, summarizes it, and outputs those summaries in a [JSON Feed](https://jsonfeed.org/).
+Juice scrapes and summarizes web content, and then outputs those summaries in a [JSON Feed](https://jsonfeed.org/).
 
 ## Technologies
 
@@ -11,9 +11,9 @@ Juice scrapes web content, summarizes it, and outputs those summaries in a [JSON
 
 In a nutshell:
 
-1. Provide the URL and a selector that contains the content you want to summarize
+1. Provide the URL and an optional query selector that contains the content you want to summarize
 2. The content is scraped, and if it's changed, the content is summarized using an OpenRouter model of your choice
-3. The summaries are assembled into a JSON Feed
+3. The most recent summaries are assembled into a JSON Feed
 
 ## Usage
 
@@ -29,7 +29,6 @@ $ juice https://www.example.com
 $ juice --title "Jay Peak" \
         --prompt-file prompt.md \
         --selector ".SnowReport-section--written article" \
-        --favicon-url https://jaypeakresort.com/themes/custom/jaypeak/images/favicon/favicon-32x32.png \
         https://digital.jaypeakresort.com/conditions/snow-report/snow-report/ 
 ```
 
@@ -41,11 +40,11 @@ Summarizing [Jay Peak's ski report](https://digital.jaypeakresort.com/conditions
 >
 > Return only the push notification text itself. Don't provide additional context or formatting.
 
-Outputs [this JSON Feed]() with this content:
+Outputs [this JSON Feed](https://soft-haze-aaca.self-b3f.workers.dev) with this content:
 
-> [...]
+> ⚠️ 2 lifts loading: Metro, Taxi; Jet, Bonaventure delayed. Fresh coating overnight, 1-2" today; winds may impact lifts.
 
-Now that the summaries are assembled in a JSON Feed, I can add it to my iOS home screen as a Spritable widget using [``].
+Now that the summaries are assembled in a JSON Feed, I can add it to my iOS home screen as a Spritable widget using [`jacobbudin/scriptable-json-feed-reader`](https://github.com/jacobbudin/scriptable-json-feed-reader).
 
 ## Recommendations
 
