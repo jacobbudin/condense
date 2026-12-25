@@ -28,7 +28,7 @@ $ juice https://www.example.com
 ```shell-session
 $ juice --title "Jay Peak" \
         --prompt-file prompt.md \
-        --selector ".SnowReport-section--written article" \
+        --selector ".SnowReport-content article" \
         https://digital.jaypeakresort.com/conditions/snow-report/snow-report/ 
 ```
 
