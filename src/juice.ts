@@ -1,0 +1,226 @@
+#!/usr/bin/env -S pnpm exec tsx
+import { cli, define } from 'gunshi';
+import { readFileSync } from 'node:fs';
+import { Database } from './database';
+import { JSDOM } from 'jsdom';
+import { OpenRouter } from "@openrouter/sdk";
+import { DateTime } from 'luxon';
+import TurndownService from 'turndown';
+import { ChatRequestReasoning, ChatRequestReasoningEffort } from '@openrouter/sdk/models';
+import { checkExists } from './http';
+import dotenv from 'dotenv';
+dotenv.config();
+
+const DEFAULT_DATABASE = 'summaries.sqlite3';
+const DEFAULT_REASONING_EFFORT = process.env.OPENROUTER_EFFORT_REASONING
+const DEFAULT_MAX_ITEMS = 5
+const DEFAULT_MODEL = process.env.OPENROUTER_MODEL
+const DEFAULT_PROMPT = 'Summarize this text';
+const DEFAULT_SELECTORS = ['main', 'body'];
+const DEFAULT_TITLE = 'Untitled';
+const DEFAULT_TIME_FORMAT = "ccc, LLL. d 'at' ha"
+
+interface JSONFeed {
+  version: string;
+  title: string;
+  home_page_url: string;
+  icon?: string;
+  items: {
+    id: string;
+    title: string;
+    content_text?: string;
+    content_html?: string;
+    date_published: string;
+    url?: string;
+  }[];
+}
+
+const turndown = new TurndownService()
+const openRouter = new OpenRouter({apiKey: process.env.OPENROUTER_API_KEY});
+
+const lowercaseMeridiem = (time: string) => time.replace(/([\d+\s+])([ap])m$/i, (_, before, firstLetter) => { return `${before}${firstLetter.toLowerCase()}.m.` });
+
+const generateSummary = async (content: string, options: { prompt: string, model: string, reasoning: ChatRequestReasoning }) => {
+  const result = await openRouter.chat.send({
+    chatRequest: {
+      messages: [
+        { role: 'user', content: options.prompt },
+        { role: 'assistant', content },
+      ],
+      model: options.model,
+      reasoning: options.reasoning,
+      stream: false,
+    },
+  });
+
+  if (typeof result.choices[0].message.content !== 'string') {
+    throw new Error('Expected a string response from the model');
+  }
+
+  return result.choices[0].message.content;
+};
+
+const command = define({
+  name: 'juice',
+  description: 'Fetch, scrape, and summarize a URL',
+  toKebab: true,
+  args: {
+    url: {
+      type: 'positional',
+      description: 'Fetch, scrape, and summarize the given URL',
+      required: true,
+    },
+    title: {
+      type: 'string',
+      description: 'Title of the feed',
+    },
+    contentSelector: {
+      type: 'string',
+      description: `CSS selector for the item's content, defaults to: ${DEFAULT_SELECTORS}`,
+    },
+    titleSelector: {
+      type: 'string',
+      description: `CSS selector for the item's title, defaults to: ${DEFAULT_SELECTORS}`,
+    },
+    iconUrl: {
+      type: 'string',
+      description: "URL of the feed's icon",
+    },
+    dateFormat: {
+      type: 'string',
+      description: `Datetime format for the feed items' titles, defaults to \`${DEFAULT_TIME_FORMAT}\``,
+      default: DEFAULT_TIME_FORMAT,
+    },
+    maxItems: {
+      type: 'number',
+      description: `Maximum number of items in the feed, defaults to ${DEFAULT_MAX_ITEMS}`,
+      default: DEFAULT_MAX_ITEMS,
+    },
+    timezone: {
+      type: 'string',
+      description: "Timezone used for the feed's titles, defaults to the system timezone",
+      default: 'local',
+    },
+    database: {
+      type: 'string',
+      description: 'Path to the database (SQLite) file',
+      default: 'cache.sqlite3',
+    },
+    promptFile: {
+      type: 'string',
+      description: 'Path to the prompt file',
+    },
+    model: {
+      type: 'string',
+      description: 'Model to use for the summary',
+    },
+    reasoningEffort: {
+      type: 'enum',
+      description: 'Reasoning to use for the summary',
+      options: Object.values(ChatRequestReasoningEffort),
+      default: DEFAULT_REASONING_EFFORT,
+    },
+    verbose: {
+      type: 'boolean',
+      short: 'v',
+      description: 'Run with verbose logging',
+    },
+  },
+  run: async ({ values }) => {
+    const { url, title, contentSelector, titleSelector, iconUrl, dateFormat, maxItems, timezone, database, promptFile, model, reasoningEffort, verbose } = values;
+
+    const db = new Database(database || DEFAULT_DATABASE)
+
+    console.log(`Loading ${url}`)
+    const response = await fetch(url);
+
+    if (!response.ok) {
+      throw new Error(`Failed to fetch ${url}: ${response.status} ${response.statusText}`);
+    }
+
+    const text = await response.text();
+
+    const dom = new JSDOM(text);
+    const document = dom.window.document;
+    const selectedContentSelector = contentSelector ?? DEFAULT_SELECTORS.find(s => document.querySelector(s));
+    if (!selectedContentSelector) {
+      throw new Error('No selector provided and no default selector found');
+    }
+
+    const content = document.querySelector(selectedContentSelector);
+    if (!content) {
+      throw new Error('No content found');
+    }
+
+    const contentRaw = turndown.turndown(content.innerHTML);
+    console.log(`Found "${contentRaw.substring(0, 100)}..."`)
+
+    if (!db.has(url, contentRaw)) {
+      console.log(`Summarizing new content`)
+      if (promptFile && !checkExists(promptFile)) {
+        throw new Error(`Prompt file "${promptFile}" does not exist`);
+      }
+      const selectedModel = model ?? DEFAULT_MODEL;
+
+      if (!selectedModel) {
+        throw new Error('No model specified');
+      }
+
+      const promptText = promptFile ? readFileSync(promptFile, 'utf-8') : DEFAULT_PROMPT;
+      const reasoning: ChatRequestReasoning = {
+        enabled: reasoningEffort !== 'none',
+        effort: reasoningEffort,
+      }
+      const summary = await generateSummary(contentRaw, { prompt: promptText, model: selectedModel, reasoning: reasoning });
+      const title = titleSelector ? document.querySelector(titleSelector)?.textContent?.trim(): null;
+      if (typeof title === 'undefined') {
+        throw new Error('Title selector not found');
+      }
+      if (title === '') {
+        throw new Error('Title selector found but empty');
+      }
+      db.add(url, title, contentRaw, summary);
+    }
+
+    console.log(`Fetching summaries`)
+    const summaries = db.fetch(url, maxItems);
+
+    const feed: JSONFeed = {
+      'version': 'https://jsonfeed.org/version/1.1',
+      'title': title || document.title || DEFAULT_TITLE,
+      'home_page_url': url,
+      'items': summaries.map(s => {
+        const createdAt = DateTime.fromSQL(s.created_at, { zone: 'utc' })
+        if (!createdAt.isValid) {
+          throw new Error(`Invalid created_at "${s.created_at}" for summary #${s.id}`)
+        }
+
+        return {
+          'id': `${s.url}#${s.content_hash.substring(0, 6)}`,
+          'title': s.title || lowercaseMeridiem(createdAt.setZone(timezone).toFormat(dateFormat)),
+          'content_text': s.summary,
+          'date_published': createdAt.toISO()
+        }
+      }),
+    };
+
+    if (iconUrl) {
+      feed['icon'] = iconUrl;
+    }
+    else {
+      const favicon = document.querySelector('link[rel="icon"]')?.getAttribute('href');
+      if (favicon) {
+        if (favicon.includes("://")) {
+          feed['icon'] = favicon;
+        }
+        else {
+          feed['icon'] = new URL(favicon, url).toString();
+        }
+      }
+    }
+
+    process.stdout.write(JSON.stringify(feed, null, 2));
+  },
+});
+
+cli(process.argv.slice(2), command);

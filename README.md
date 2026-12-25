@@ -1,0 +1,65 @@
+# Juice
+
+Juice scrapes web content, summarizes it, and outputs those summaries in a [JSON Feed](https://jsonfeed.org/).
+
+## Technologies
+
+- TypeScript
+- SQLite
+
+## How It Works
+
+In a nutshell:
+
+1. Provide the URL and a selector that contains the content you want to summarize
+2. The content is scraped, and if it's changed, the content is summarized using an OpenRouter model of your choice
+3. The summaries are assembled into a JSON Feed
+
+## Usage
+
+Add your OpenRouter API key and model to `.env` and then:
+
+```shell-session
+$ juice https://www.example.com
+```
+
+## Example
+
+```shell-session
+$ juice --title "Jay Peak" \
+        --prompt-file prompt.md \
+        --selector ".SnowReport-section--written article" \
+        --favicon-url https://jaypeakresort.com/themes/custom/jaypeak/images/favicon/favicon-32x32.png \
+        https://digital.jaypeakresort.com/conditions/snow-report/snow-report/ 
+```
+
+Summarizing [Jay Peak's ski report](https://digital.jaypeakresort.com/conditions/snow-report/snow-report/) using this prompt:
+
+> Summarize today's ski mountain report. Focus on any new snow yesterday and overnight and anticipated snow today (if any), number of open trails (if not available, open lifts instead), as well as important notices such as expected wind holds or lift closures. If there's any important news update at the top of the report, mention it at the beginning. Ignore information intended for uphill/backcountry/nordic skiers. Ignore weather information unless it's severe. Ignore carpet lifts. Don't mention lift hours unless they're unusual.
+> 
+> Format the information like a push notification. Keep it twenty words or fewer. If there are significant wind holds, closures, or similar adverse warnings, prefix the summary with an emoji that reflects the kind and severity. Otherwise no emojis. Ignore any deals and events.
+>
+> Return only the push notification text itself. Don't provide additional context or formatting.
+
+Outputs [this JSON Feed]() with this content:
+
+> [...]
+
+Now that the summaries are assembled in a JSON Feed, I can add it to my iOS home screen as a Spritable widget using [``].
+
+## Recommendations
+
+### Models
+
+Compare recently-released, inexpensive text models ([sorted by most popular](https://openrouter.ai/models?input_modalities=text&max_output_price=0.5&max_age_days=180&order=top-weekly)) using [OpenRouter's chat feature](https://openrouter.ai/workspaces/default/chat).
+
+To start, I recommend comparing these four:
+- Gemma 4 26B A4B (no reasoning)
+- Gemma 4 31B (no reasoning)
+- DeepSeek V4.1 Flash 1214 (no reasoning)
+- Muse Ember 1.1 (minimum reasoning)
+
+## Quirks
+
+- **IDs don't match.** The IDs stored in the database are autoincrementing integers. The IDs in the feed are calculated from the feed URL and the content hash.
+- **Titles are not persisted.** Titles are not currently stored in the `title` column. There are two reasons for this: 1) this allows you to change the items' titles' datetime format in your feed without purging the database, and 2) future versions of Juice may allow you to generate the items' titles using AI.
