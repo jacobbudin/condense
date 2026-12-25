@@ -44,7 +44,7 @@ Outputs [this JSON Feed](https://soft-haze-aaca.self-b3f.workers.dev) with this 
 
 > ⚠️ 2 lifts loading: Metro, Taxi; Jet, Bonaventure delayed. Fresh coating overnight, 1-2" today; winds may impact lifts.
 
-Now that the summaries are assembled in a JSON Feed, I can add it to my iOS home screen as a Spritable widget using [`jacobbudin/scriptable-json-feed-reader`](https://github.com/jacobbudin/scriptable-json-feed-reader).
+Now that the summaries are assembled in a JSON Feed, I can add it to my iOS home screen as a [Scriptable](https://scriptable.app) widget using [`jacobbudin/scriptable-json-feed-reader`](https://github.com/jacobbudin/scriptable-json-feed-reader).
 
 ## Recommendations
 
