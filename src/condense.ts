@@ -23,7 +23,7 @@ const DEFAULT_SELECTORS = ["main", "body"];
 const DEFAULT_TITLE = "Untitled";
 const DEFAULT_TIME_FORMAT = "ccc., LLL. d, y 'at' ha";
 
-interface TailleOptions {
+interface CondenseOptions {
 	title?: string;
 	contentSelector?: string;
 	titleSelector?: string;
@@ -84,9 +84,9 @@ const generateSummary = async (
 	return result.choices[0].message.content;
 };
 
-export const taille = async (
+export const condense = async (
 	url: URL,
-	options: TailleOptions,
+	options: CondenseOptions,
 ): Promise<JSONFeed> => {
 	const {
 		title,
@@ -211,7 +211,7 @@ export const taille = async (
 };
 
 const command = define({
-	name: "taille",
+	name: "condense",
 	description: "Fetch, scrape, and summarize a URL",
 	toKebab: true,
 	args: {
@@ -279,7 +279,7 @@ const command = define({
 	},
 	run: async ({ values }) => {
 		const url = new URL(values.url);
-		const feed = await taille(url, values);
+		const feed = await condense(url, values);
 		process.stdout.write(JSON.stringify(feed, null, 2));
 	},
 });
