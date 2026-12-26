@@ -17,7 +17,7 @@ const DEFAULT_MODEL = process.env.OPENROUTER_MODEL
 const DEFAULT_PROMPT = 'Summarize this text';
 const DEFAULT_SELECTORS = ['main', 'body'];
 const DEFAULT_TITLE = 'Untitled';
-const DEFAULT_TIME_FORMAT = "ccc, LLL. d 'at' ha"
+const DEFAULT_TIME_FORMAT = "ccc., LLL. d, y 'at' ha"
 
 interface JSONFeed {
   version: string;
