@@ -1,6 +1,6 @@
 #!/usr/bin/env -S pnpm exec tsx
 import { cli, define } from 'gunshi';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { Database } from './database';
 import { JSDOM } from 'jsdom';
 import { OpenRouter } from "@openrouter/sdk";
@@ -156,7 +156,7 @@ const command = define({
 
     if (!db.has(url, contentRaw)) {
       console.log(`Summarizing new content`)
-      if (promptFile && !checkExists(promptFile)) {
+      if (promptFile && !existsSync(promptFile)) {
         throw new Error(`Prompt file "${promptFile}" does not exist`);
       }
       const selectedModel = model ?? DEFAULT_MODEL;
