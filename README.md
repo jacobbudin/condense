@@ -64,7 +64,7 @@ To start, try these four:
 Install dependencies using `pnpm` and then:
 
 ```shell-session
-$ pnpm exec tsx src/condense.ts
+$ pnpm dev https://www.example.com
 ```
 
 Use [Biome](https://biomejs.dev) (`$ pnpm biome check --write`) for formatting and linting.

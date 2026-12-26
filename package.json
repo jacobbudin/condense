@@ -5,11 +5,19 @@
 	"description": "Condense scrapes and summarizes web content into a JSON Feed",
 	"license": "MIT",
 	"author": "Jacob Budin <self@jacobbudin.com> (https://www.jacobbudin.com/)",
-	"bin": "src/condense.ts",
+	"bin": "dist/condense.js",
 	"main": "src/condense.ts",
 	"repository": {
 		"type": "git",
 		"url": "git+https://github.com/jacobbudin/condense.git"
+	},
+	"files": [
+		"dist"
+	],
+	"scripts": {
+		"dev": "tsx src/condense.ts",
+		"build": "tsc -p tsconfig.json",
+		"prepack": "pnpm run build"
 	},
 	"devDependencies": {
 		"@biomejs/biome": "2.6.12",

@@ -15,7 +15,7 @@ importers:
         specifier: ^18.0.10
         version: 18.0.10
       gunshi:
-        specifier: ^0.37.3
+        specifier: 0.37.3
         version: 0.37.3
       jsdom:
         specifier: ^31.3.0

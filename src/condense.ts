@@ -1,4 +1,4 @@
-#!/usr/bin/env -S pnpm exec tsx
+#!/usr/bin/env node
 import { existsSync, readFileSync } from "node:fs";
 import { OpenRouter } from "@openrouter/sdk";
 import {
@@ -226,11 +226,11 @@ const command = define({
 		},
 		contentSelector: {
 			type: "string",
-			description: `CSS selector for the item's content, defaults to: ${DEFAULT_SELECTORS}`,
+			description: `CSS selector for the item's content (default: ${DEFAULT_SELECTORS.join(", ")})`,
 		},
 		titleSelector: {
 			type: "string",
-			description: `CSS selector for the item's title, defaults to: ${DEFAULT_SELECTORS}`,
+			description: `CSS selector for the item's title (default: ${DEFAULT_SELECTORS.join(", ")})`,
 		},
 		iconUrl: {
 			type: "string",
@@ -238,18 +238,18 @@ const command = define({
 		},
 		dateFormat: {
 			type: "string",
-			description: `Datetime format for the feed items' titles, defaults to \`${DEFAULT_TIME_FORMAT}\``,
+			description: `Datetime format for the feed items' titles`,
 			default: DEFAULT_TIME_FORMAT,
 		},
 		maxItems: {
 			type: "number",
-			description: `Maximum number of items in the feed, defaults to ${DEFAULT_MAX_ITEMS}`,
+			description: `Maximum number of items in the feed`,
 			default: DEFAULT_MAX_ITEMS,
 		},
 		timezone: {
 			type: "string",
 			description:
-				"Timezone used for the feed's titles, defaults to the system timezone",
+				"Timezone used for the feed's titles",
 			default: "local",
 		},
 		database: {
@@ -268,7 +268,7 @@ const command = define({
 		reasoningEffort: {
 			type: "enum",
 			description: "Reasoning to use for the summary",
-			options: Object.values(ChatRequestReasoningEffort),
+			choices: Object.values(ChatRequestReasoningEffort),
 			default: DEFAULT_REASONING_EFFORT,
 		},
 		verbose: {
