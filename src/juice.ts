@@ -23,6 +23,21 @@ const DEFAULT_SELECTORS = ["main", "body"];
 const DEFAULT_TITLE = "Untitled";
 const DEFAULT_TIME_FORMAT = "ccc., LLL. d, y 'at' ha";
 
+interface JuiceOptions {
+	title?: string;
+	contentSelector?: string;
+	titleSelector?: string;
+	iconUrl?: string;
+	dateFormat?: string;
+	maxItems: number;
+	timezone?: string;
+	database: string;
+	promptFile?: string;
+	model?: string;
+	reasoningEffort?: ChatRequestReasoningEffort;
+	verbose?: boolean;
+}
+
 interface JSONFeed {
 	version: string;
 	title: string;
@@ -67,6 +82,132 @@ const generateSummary = async (
 	}
 
 	return result.choices[0].message.content;
+};
+
+export const juice = async (
+	url: URL,
+	options: JuiceOptions,
+): Promise<JSONFeed> => {
+	const {
+		title,
+		database = DEFAULT_DATABASE,
+		contentSelector,
+		titleSelector,
+		iconUrl,
+		dateFormat = DEFAULT_TIME_FORMAT,
+		maxItems = DEFAULT_MAX_ITEMS,
+		timezone,
+		promptFile,
+		model,
+		reasoningEffort,
+		verbose,
+	} = options;
+	const db = new Database(database || DEFAULT_DATABASE);
+
+	console.log(`Loading ${url}`);
+	const response = await fetch(url);
+
+	if (!response.ok) {
+		throw new Error(
+			`Failed to fetch ${url}: ${response.status} ${response.statusText}`,
+		);
+	}
+
+	const text = await response.text();
+
+	const dom = new JSDOM(text);
+	const document = dom.window.document;
+	const selectedContentSelector =
+		contentSelector ?? DEFAULT_SELECTORS.find((s) => document.querySelector(s));
+	if (!selectedContentSelector) {
+		throw new Error("No selector provided and no default selector found");
+	}
+
+	const content = document.querySelector(selectedContentSelector);
+	if (!content) {
+		throw new Error("No content found");
+	}
+
+	const contentRaw = turndown.turndown(content.innerHTML);
+	console.log(`Found "${contentRaw.substring(0, 100)}..."`);
+
+	if (!db.has(url.toString(), contentRaw)) {
+		console.log(`Summarizing new content`);
+		if (promptFile && !existsSync(promptFile)) {
+			throw new Error(`Prompt file "${promptFile}" does not exist`);
+		}
+		const selectedModel = model ?? DEFAULT_MODEL;
+
+		if (!selectedModel) {
+			throw new Error("No model specified");
+		}
+
+		const promptText = promptFile
+			? readFileSync(promptFile, "utf-8")
+			: DEFAULT_PROMPT;
+		const reasoning: ChatRequestReasoning = {
+			enabled: reasoningEffort !== "none",
+			effort: reasoningEffort,
+		};
+		const summary = await generateSummary(contentRaw, {
+			prompt: promptText,
+			model: selectedModel,
+			reasoning: reasoning,
+		});
+		const title = titleSelector
+			? document.querySelector(titleSelector)?.textContent?.trim()
+			: null;
+		if (typeof title === "undefined") {
+			throw new Error("Title selector not found");
+		}
+		if (title === "") {
+			throw new Error("Title selector found but empty");
+		}
+		db.add(url.toString(), title, contentRaw, summary);
+	}
+
+	console.log(`Fetching summaries`);
+	const summaries = db.fetch(url.toString(), maxItems);
+
+	const feed: JSONFeed = {
+		version: "https://jsonfeed.org/version/1.1",
+		title: title || document.title || DEFAULT_TITLE,
+		home_page_url: url.toString(),
+		items: summaries.map((s) => {
+			const createdAt = DateTime.fromSQL(s.created_at, { zone: "utc" });
+			if (!createdAt.isValid) {
+				throw new Error(
+					`Invalid created_at "${s.created_at}" for summary #${s.id}`,
+				);
+			}
+
+			return {
+				id: `${s.url}#${s.content_hash.substring(0, 6)}`,
+				title:
+					s.title ||
+					lowercaseMeridiem(createdAt.setZone(timezone).toFormat(dateFormat)),
+				content_text: s.summary,
+				date_published: createdAt.toISO(),
+			};
+		}),
+	};
+
+	if (iconUrl) {
+		feed.icon = iconUrl;
+	} else {
+		const favicon = document
+			.querySelector('link[rel="icon"]')
+			?.getAttribute("href");
+		if (favicon) {
+			if (favicon.includes("://")) {
+				feed.icon = favicon;
+			} else {
+				feed.icon = new URL(favicon, url).toString();
+			}
+		}
+	}
+
+	return feed;
 };
 
 const command = define({
@@ -137,128 +278,8 @@ const command = define({
 		},
 	},
 	run: async ({ values }) => {
-		const {
-			url,
-			title,
-			contentSelector,
-			titleSelector,
-			iconUrl,
-			dateFormat,
-			maxItems,
-			timezone,
-			database,
-			promptFile,
-			model,
-			reasoningEffort,
-			verbose,
-		} = values;
-
-		const db = new Database(database || DEFAULT_DATABASE);
-
-		console.log(`Loading ${url}`);
-		const response = await fetch(url);
-
-		if (!response.ok) {
-			throw new Error(
-				`Failed to fetch ${url}: ${response.status} ${response.statusText}`,
-			);
-		}
-
-		const text = await response.text();
-
-		const dom = new JSDOM(text);
-		const document = dom.window.document;
-		const selectedContentSelector =
-			contentSelector ??
-			DEFAULT_SELECTORS.find((s) => document.querySelector(s));
-		if (!selectedContentSelector) {
-			throw new Error("No selector provided and no default selector found");
-		}
-
-		const content = document.querySelector(selectedContentSelector);
-		if (!content) {
-			throw new Error("No content found");
-		}
-
-		const contentRaw = turndown.turndown(content.innerHTML);
-		console.log(`Found "${contentRaw.substring(0, 100)}..."`);
-
-		if (!db.has(url, contentRaw)) {
-			console.log(`Summarizing new content`);
-			if (promptFile && !existsSync(promptFile)) {
-				throw new Error(`Prompt file "${promptFile}" does not exist`);
-			}
-			const selectedModel = model ?? DEFAULT_MODEL;
-
-			if (!selectedModel) {
-				throw new Error("No model specified");
-			}
-
-			const promptText = promptFile
-				? readFileSync(promptFile, "utf-8")
-				: DEFAULT_PROMPT;
-			const reasoning: ChatRequestReasoning = {
-				enabled: reasoningEffort !== "none",
-				effort: reasoningEffort,
-			};
-			const summary = await generateSummary(contentRaw, {
-				prompt: promptText,
-				model: selectedModel,
-				reasoning: reasoning,
-			});
-			const title = titleSelector
-				? document.querySelector(titleSelector)?.textContent?.trim()
-				: null;
-			if (typeof title === "undefined") {
-				throw new Error("Title selector not found");
-			}
-			if (title === "") {
-				throw new Error("Title selector found but empty");
-			}
-			db.add(url, title, contentRaw, summary);
-		}
-
-		console.log(`Fetching summaries`);
-		const summaries = db.fetch(url, maxItems);
-
-		const feed: JSONFeed = {
-			version: "https://jsonfeed.org/version/1.1",
-			title: title || document.title || DEFAULT_TITLE,
-			home_page_url: url,
-			items: summaries.map((s) => {
-				const createdAt = DateTime.fromSQL(s.created_at, { zone: "utc" });
-				if (!createdAt.isValid) {
-					throw new Error(
-						`Invalid created_at "${s.created_at}" for summary #${s.id}`,
-					);
-				}
-
-				return {
-					id: `${s.url}#${s.content_hash.substring(0, 6)}`,
-					title:
-						s.title ||
-						lowercaseMeridiem(createdAt.setZone(timezone).toFormat(dateFormat)),
-					content_text: s.summary,
-					date_published: createdAt.toISO(),
-				};
-			}),
-		};
-
-		if (iconUrl) {
-			feed["icon"] = iconUrl;
-		} else {
-			const favicon = document
-				.querySelector('link[rel="icon"]')
-				?.getAttribute("href");
-			if (favicon) {
-				if (favicon.includes("://")) {
-					feed["icon"] = favicon;
-				} else {
-					feed["icon"] = new URL(favicon, url).toString();
-				}
-			}
-		}
-
+		const url = new URL(values.url);
+		const feed = await juice(url, values);
 		process.stdout.write(JSON.stringify(feed, null, 2));
 	},
 });
