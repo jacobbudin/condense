@@ -67,6 +67,8 @@ Install dependencies using `pnpm` and then:
 $ pnpm exec tsx src/condense.ts
 ```
 
+Use [Biome](https://biomejs.dev) (`$ pnpm biome check --write`) for formatting and linting.
+
 ## Quirks
 
 - **IDs don't match.** The IDs stored in the database are autoincrementing integers. The IDs in the feed are calculated from the feed URL and the content hash.
