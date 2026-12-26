@@ -23,7 +23,7 @@ const DEFAULT_SELECTORS = ["main", "body"];
 const DEFAULT_TITLE = "Untitled";
 const DEFAULT_TIME_FORMAT = "ccc., LLL. d, y 'at' ha";
 
-interface JuiceOptions {
+interface TailleOptions {
 	title?: string;
 	contentSelector?: string;
 	titleSelector?: string;
@@ -84,9 +84,9 @@ const generateSummary = async (
 	return result.choices[0].message.content;
 };
 
-export const juice = async (
+export const taille = async (
 	url: URL,
-	options: JuiceOptions,
+	options: TailleOptions,
 ): Promise<JSONFeed> => {
 	const {
 		title,
@@ -211,7 +211,7 @@ export const juice = async (
 };
 
 const command = define({
-	name: "juice",
+	name: "taille",
 	description: "Fetch, scrape, and summarize a URL",
 	toKebab: true,
 	args: {
@@ -279,7 +279,7 @@ const command = define({
 	},
 	run: async ({ values }) => {
 		const url = new URL(values.url);
-		const feed = await juice(url, values);
+		const feed = await taille(url, values);
 		process.stdout.write(JSON.stringify(feed, null, 2));
 	},
 });

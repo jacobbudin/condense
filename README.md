@@ -1,6 +1,6 @@
-# Juice
+# Taille
 
-Juice scrapes and summarizes web content, and then outputs those summaries in a [JSON Feed](https://jsonfeed.org/).
+Taille scrapes and summarizes web content into a [JSON Feed](https://jsonfeed.org/).
 
 ## Technologies
 
@@ -20,13 +20,13 @@ In a nutshell:
 Add your OpenRouter API key and model to `.env` and then:
 
 ```shell-session
-$ juice https://www.example.com
+$ taille https://www.example.com
 ```
 
 ## Example
 
 ```shell-session
-$ juice --title "Jay Peak" \
+$ taille --title "Jay Peak" \
         --prompt-file prompt.md \
         --selector ".SnowReport-content article" \
         https://digital.jaypeakresort.com/conditions/snow-report/snow-report/ 
@@ -64,10 +64,10 @@ To start, try these four:
 Install dependencies using `pnpm` and then:
 
 ```shell-session
-$ pnpm exec tsx src/juice.ts
+$ pnpm exec tsx src/taille.ts
 ```
 
 ## Quirks
 
 - **IDs don't match.** The IDs stored in the database are autoincrementing integers. The IDs in the feed are calculated from the feed URL and the content hash.
-- **Titles aren't persisted.** Titles are not currently stored in the `title` column. There are two reasons for this: 1) this allows you to change the items' titles' datetime format in your feed without purging the database, and 2) future versions of Juice may allow you to generate the items' titles using AI.
+- **Titles aren't persisted.** Titles are not currently stored in the `title` column. There are two reasons for this: 1) this allows you to change the items' titles' datetime format in your feed without purging the database, and 2) future versions of Taille may allow you to generate the items' titles using AI.
