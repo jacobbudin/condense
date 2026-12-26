@@ -35,7 +35,7 @@ $ juice --title "Jay Peak" \
 Summarizing [Jay Peak's ski report](https://digital.jaypeakresort.com/conditions/snow-report/snow-report/) using this prompt:
 
 > Summarize today's ski mountain report. Focus on any new snow yesterday and overnight and anticipated snow today (if any), number of open trails (if not available, open lifts instead), as well as important notices such as expected wind holds or lift closures. If there's any important news update at the top of the report, mention it at the beginning. Ignore information intended for uphill/backcountry/nordic skiers. Ignore weather information unless it's severe. Ignore carpet lifts. Don't mention lift hours unless they're unusual.
-> 
+>
 > Format the information like a push notification. Keep it twenty words or fewer. If there are significant wind holds, closures, or similar adverse warnings, prefix the summary with an emoji that reflects the kind and severity. Otherwise no emojis. Ignore any deals and events.
 >
 > Return only the push notification text itself. Don't provide additional context or formatting.
@@ -53,6 +53,7 @@ Now that the summaries are assembled in a JSON Feed, I can add it to my iOS home
 Compare recently-released, inexpensive text models ([sorted by most popular](https://openrouter.ai/models?input_modalities=text&max_output_price=0.5&max_age_days=180&order=top-weekly)) using [OpenRouter's chat feature](https://openrouter.ai/workspaces/default/chat).
 
 To start, try these four:
+
 - Gemma 4 26B A4B (no reasoning)
 - Gemma 4 31B (no reasoning)
 - DeepSeek V4.1 Flash 1214 (no reasoning)
@@ -61,6 +62,7 @@ To start, try these four:
 ## Development
 
 Install dependencies using `pnpm` and then:
+
 ```shell-session
 $ pnpm exec tsx src/juice.ts
 ```
