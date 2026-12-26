@@ -27,9 +27,9 @@ $ condense https://www.example.com
 
 ```shell-session
 $ condense --title "Jay Peak" \
-         --prompt-file prompt.md \
-         --selector ".SnowReport-content article" \
-         https://digital.jaypeakresort.com/conditions/snow-report/snow-report/
+           --prompt-file prompt.md \
+           --selector ".SnowReport-content article" \
+           https://digital.jaypeakresort.com/conditions/snow-report/snow-report/
 ```
 
 Summarizing [Jay Peak's ski report](https://digital.jaypeakresort.com/conditions/snow-report/snow-report/) using this prompt:
