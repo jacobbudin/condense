@@ -15,13 +15,14 @@ import { Datastore } from "./datastore";
 
 dotenv.config();
 
-const DEFAULT_REASONING_EFFORT = process.env.OPENROUTER_EFFORT_REASONING;
+const DEFAULT_DATE_FORMAT = "ccc., LLL. d, y 'at' ha";
 const DEFAULT_MAX_ITEMS = 5;
 const DEFAULT_MODEL = process.env.OPENROUTER_MODEL;
 const DEFAULT_PROMPT = "Summarize this text";
+const DEFAULT_REASONING_EFFORT = process.env.OPENROUTER_EFFORT_REASONING;
 const DEFAULT_SELECTORS = ["main", "body"];
+const DEFAULT_TIMEZONE = process.env.TIMEZONE || "local";
 const DEFAULT_TITLE = "Untitled";
-const DEFAULT_DATE_FORMAT = "ccc., LLL. d, y 'at' ha";
 
 interface CondenseOptions {
 	title?: string;
@@ -249,7 +250,7 @@ const command = define({
 		timezone: {
 			type: "string",
 			description: "Timezone used for the feed's titles",
-			default: "local",
+			default: DEFAULT_TIMEZONE,
 		},
 		databaseFile: {
 			type: "string",
