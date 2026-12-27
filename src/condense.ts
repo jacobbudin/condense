@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import { existsSync, readFileSync } from "node:fs";
+import { DatabaseSync } from "node:sqlite";
 import { OpenRouter } from "@openrouter/sdk";
 import {
 	type ChatRequestReasoning,
@@ -10,11 +11,10 @@ import { cli, define } from "gunshi";
 import { JSDOM } from "jsdom";
 import { DateTime } from "luxon";
 import TurndownService from "turndown";
-import { Database } from "./database";
+import { Datastore } from "./datastore";
 
 dotenv.config();
 
-const DEFAULT_DATABASE = "summaries.sqlite3";
 const DEFAULT_REASONING_EFFORT = process.env.OPENROUTER_EFFORT_REASONING;
 const DEFAULT_MAX_ITEMS = 5;
 const DEFAULT_MODEL = process.env.OPENROUTER_MODEL;
@@ -29,9 +29,9 @@ interface CondenseOptions {
 	titleSelector?: string;
 	iconUrl?: string;
 	dateFormat?: string;
-	maxItems: number;
+	maxItems?: number;
 	timezone?: string;
-	database: string;
+	database: DatabaseSync;
 	promptFile?: string;
 	model?: string;
 	reasoningEffort?: ChatRequestReasoningEffort;
@@ -90,7 +90,7 @@ export const condense = async (
 ): Promise<JSONFeed> => {
 	const {
 		title,
-		database = DEFAULT_DATABASE,
+		database,
 		contentSelector,
 		titleSelector,
 		iconUrl,
@@ -102,7 +102,7 @@ export const condense = async (
 		reasoningEffort,
 		verbose,
 	} = options;
-	const db = new Database(database || DEFAULT_DATABASE);
+	const datastore = new Datastore(database);
 
 	console.log(`Loading ${url}`);
 	const response = await fetch(url);
@@ -131,7 +131,7 @@ export const condense = async (
 	const contentRaw = turndown.turndown(content.innerHTML);
 	console.log(`Found "${contentRaw.substring(0, 100)}..."`);
 
-	if (!db.has(url.toString(), contentRaw)) {
+	if (!datastore.has(url.toString(), contentRaw)) {
 		console.log(`Summarizing new content`);
 		if (promptFile && !existsSync(promptFile)) {
 			throw new Error(`Prompt file "${promptFile}" does not exist`);
@@ -163,11 +163,11 @@ export const condense = async (
 		if (title === "") {
 			throw new Error("Title selector found but empty");
 		}
-		db.add(url.toString(), title, contentRaw, summary);
+		datastore.add(url.toString(), title, contentRaw, summary);
 	}
 
 	console.log(`Fetching summaries`);
-	const summaries = db.fetch(url.toString(), maxItems);
+	const summaries = datastore.fetch(url.toString(), maxItems);
 
 	const feed: JSONFeed = {
 		version: "https://jsonfeed.org/version/1.1",
@@ -248,11 +248,10 @@ const command = define({
 		},
 		timezone: {
 			type: "string",
-			description:
-				"Timezone used for the feed's titles",
+			description: "Timezone used for the feed's titles",
 			default: "local",
 		},
-		database: {
+		databaseFile: {
 			type: "string",
 			description: "Path to the database (SQLite) file",
 			default: "cache.sqlite3",
@@ -279,7 +278,8 @@ const command = define({
 	},
 	run: async ({ values }) => {
 		const url = new URL(values.url);
-		const feed = await condense(url, values);
+		const database = new DatabaseSync(values.databaseFile);
+		const feed = await condense(url, { ...values, database });
 		process.stdout.write(JSON.stringify(feed, null, 2));
 	},
 });

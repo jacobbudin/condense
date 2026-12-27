@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { DatabaseSync } from "node:sqlite";
+import type { DatabaseSync } from "node:sqlite";
 import { TextEncoder } from "node:util";
 import { z } from "zod";
 
@@ -23,11 +23,11 @@ const Summary = z.object({
 	created_at: z.string().regex(/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/),
 });
 
-export class Database {
+export class Datastore {
 	private db: DatabaseSync;
 
-	constructor(file: string) {
-		this.db = new DatabaseSync(file);
+	constructor(db: DatabaseSync) {
+		this.db = db;
 		this.init();
 	}
 
