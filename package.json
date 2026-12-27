@@ -1,6 +1,6 @@
 {
 	"name": "@jacobbudin/condense",
-	"version": "0.9.0",
+	"version": "0.9.1",
 	"homepage": "https://github.com/jacobbudin/condense#readme",
 	"description": "Condense scrapes and summarizes web content into a JSON Feed",
 	"license": "MIT",
@@ -25,7 +25,8 @@
 		"@types/luxon": "^3.7.6",
 		"@types/node": "^26.6.12",
 		"@types/turndown": "^5.0.6",
-		"tsx": "^4.23.16"
+		"tsx": "^4.23.16",
+		"typescript": "^7.1.2"
 	},
 	"dependencies": {
 		"@openrouter/sdk": "^1.5.287",
