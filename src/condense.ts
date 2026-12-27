@@ -21,7 +21,7 @@ const DEFAULT_MODEL = process.env.OPENROUTER_MODEL;
 const DEFAULT_PROMPT = "Summarize this text";
 const DEFAULT_SELECTORS = ["main", "body"];
 const DEFAULT_TITLE = "Untitled";
-const DEFAULT_TIME_FORMAT = "ccc., LLL. d, y 'at' ha";
+const DEFAULT_DATE_FORMAT = "ccc., LLL. d, y 'at' ha";
 
 interface CondenseOptions {
 	title?: string;
@@ -94,7 +94,7 @@ export const condense = async (
 		contentSelector,
 		titleSelector,
 		iconUrl,
-		dateFormat = DEFAULT_TIME_FORMAT,
+		dateFormat = DEFAULT_DATE_FORMAT,
 		maxItems = DEFAULT_MAX_ITEMS,
 		timezone,
 		promptFile,
@@ -239,7 +239,7 @@ const command = define({
 		dateFormat: {
 			type: "string",
 			description: `Datetime format for the feed items' titles`,
-			default: DEFAULT_TIME_FORMAT,
+			default: DEFAULT_DATE_FORMAT,
 		},
 		maxItems: {
 			type: "number",
