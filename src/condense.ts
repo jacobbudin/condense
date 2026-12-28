@@ -11,7 +11,7 @@ import dotenv from "dotenv";
 import { cli, define } from "gunshi";
 import { DateTime } from "luxon";
 import TurndownService from "turndown";
-import { createDatastore } from "./datastore";
+import { createDatastore, type Database } from "./datastore";
 
 dotenv.config();
 
@@ -32,7 +32,7 @@ export interface CondenseOptions {
 	dateFormat?: string;
 	maxItems?: number;
 	timezone?: string;
-	database: DatabaseSync;
+	database: Database;
 	promptFile?: string;
 	model?: string;
 	reasoningEffort?: ChatRequestReasoningEffort;

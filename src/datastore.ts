@@ -35,9 +35,9 @@ const Summary = z.object({
 	created_at: z.string().regex(/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/),
 });
 
-type Summary = z.infer<typeof Summary>;
+export type Summary = z.infer<typeof Summary>;
 
-type Database = D1Database | DatabaseSync;
+export type Database = D1Database | DatabaseSync;
 
 export const createDatastore = (db: Database): Datastore => {
 	switch (true) {
