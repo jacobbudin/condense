@@ -1,6 +1,6 @@
 {
 	"name": "@jacobbudin/condense",
-	"version": "0.10.0",
+	"version": "0.12.0",
 	"homepage": "https://github.com/jacobbudin/condense#readme",
 	"description": "Condense scrapes and summarizes web content into a JSON Feed",
 	"license": "MIT",
@@ -22,6 +22,7 @@
 	},
 	"devDependencies": {
 		"@biomejs/biome": "2.6.12",
+		"@cloudflare/workers-types": "^5.20261223.1",
 		"@types/jsdom": "^30.0.0",
 		"@types/luxon": "^3.7.6",
 		"@types/node": "^26.6.12",

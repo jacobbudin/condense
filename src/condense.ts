@@ -11,7 +11,7 @@ import dotenv from "dotenv";
 import { cli, define } from "gunshi";
 import { DateTime } from "luxon";
 import TurndownService from "turndown";
-import { Datastore } from "./datastore";
+import { createDatastore } from "./datastore";
 
 dotenv.config();
 
@@ -24,7 +24,7 @@ const DEFAULT_SELECTORS = ["main", "body"];
 const DEFAULT_TIMEZONE = process.env.TIMEZONE || "local";
 const DEFAULT_TITLE = "Untitled";
 
-interface CondenseOptions {
+export interface CondenseOptions {
 	title?: string;
 	contentSelector?: string;
 	titleSelector?: string;
@@ -103,7 +103,7 @@ export const condense = async (
 		reasoningEffort,
 		verbose,
 	} = options;
-	const datastore = new Datastore(database);
+	const datastore = createDatastore(database);
 
 	console.log(`Loading ${url}`);
 	const response = await fetch(url);
@@ -131,7 +131,7 @@ export const condense = async (
 	const contentRaw = turndown.turndown(content.text());
 	console.log(`Found "${contentRaw.substring(0, 100)}..."`);
 
-	if (!datastore.has(url.toString(), contentRaw)) {
+	if (!(await datastore.has(url.toString(), contentRaw))) {
 		console.log(`Summarizing new content`);
 		if (promptFile && !existsSync(promptFile)) {
 			throw new Error(`Prompt file "${promptFile}" does not exist`);
@@ -161,11 +161,11 @@ export const condense = async (
 		if (title === "") {
 			throw new Error("Title selector found but empty");
 		}
-		datastore.add(url.toString(), title, contentRaw, summary);
+		await datastore.add(url.toString(), title, contentRaw, summary);
 	}
 
 	console.log(`Fetching summaries`);
-	const summaries = datastore.fetch(url.toString(), maxItems);
+	const summaries = await datastore.fetch(url.toString(), maxItems);
 
 	const feed: JSONFeed = {
 		version: "https://jsonfeed.org/version/1.1",
