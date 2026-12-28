@@ -103,7 +103,7 @@ export const condense = async (
 		reasoningEffort,
 		verbose,
 	} = options;
-	const datastore = createDatastore(database);
+	const datastore = await createDatastore(database);
 
 	console.log(`Loading ${url}`);
 	const response = await fetch(url);

@@ -37,18 +37,23 @@ export type Summary = z.infer<typeof Summary>;
 
 export type Database = D1Database | DatabaseSync;
 
-export const createDatastore = (db: Database): Datastore => {
-	switch (true) {
-		case db instanceof DatabaseSync:
-			return new SQLiteDatastore(db);
-		case "withSession" in db:
-			return new D1Datastore(db);
-		default:
-			throw new Error(`Unsupported database type: ${db}`);
-	}
+export const createDatastore = async (db: Database): Promise<Datastore> => {
+	const datastore = (() => {
+		switch (true) {
+			case db instanceof DatabaseSync:
+				return new SQLiteDatastore(db);
+			case "withSession" in db:
+				return new D1Datastore(db);
+			default:
+				throw new Error(`Unsupported database type: ${db}`);
+		}
+	})();
+	await datastore.init();
+	return datastore;
 };
 
 interface Datastore {
+	init(): Promise<void>;
 	has(url: string, contentRaw: string): Promise<boolean>;
 	add(
 		url: string,
@@ -64,6 +69,9 @@ class SQLiteDatastore implements Datastore {
 
 	constructor(db: DatabaseSync) {
 		this.db = db;
+	}
+
+	async init() {
 		this.db.exec(CREATE_TABLE);
 	}
 
@@ -102,7 +110,10 @@ class D1Datastore {
 
 	constructor(db: D1Database) {
 		this.db = db;
-		this.db.exec(CREATE_TABLE);
+	}
+
+	async init() {
+		await this.db.exec(CREATE_TABLE);
 	}
 
 	async has(url: string, contentRaw: string) {
