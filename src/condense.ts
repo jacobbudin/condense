@@ -6,9 +6,9 @@ import {
 	type ChatRequestReasoning,
 	ChatRequestReasoningEffort,
 } from "@openrouter/sdk/models";
+import * as cheerio from "cheerio";
 import dotenv from "dotenv";
 import { cli, define } from "gunshi";
-import { JSDOM } from "jsdom";
 import { DateTime } from "luxon";
 import TurndownService from "turndown";
 import { Datastore } from "./datastore";
@@ -116,20 +116,19 @@ export const condense = async (
 
 	const text = await response.text();
 
-	const dom = new JSDOM(text);
-	const document = dom.window.document;
+	const $ = cheerio.load(text);
 	const selectedContentSelector =
-		contentSelector ?? DEFAULT_SELECTORS.find((s) => document.querySelector(s));
+		contentSelector ?? DEFAULT_SELECTORS.find((s) => $(s));
 	if (!selectedContentSelector) {
 		throw new Error("No selector provided and no default selector found");
 	}
 
-	const content = document.querySelector(selectedContentSelector);
+	const content = $(selectedContentSelector);
 	if (!content) {
 		throw new Error("No content found");
 	}
 
-	const contentRaw = turndown.turndown(content.innerHTML);
+	const contentRaw = turndown.turndown(content.text());
 	console.log(`Found "${contentRaw.substring(0, 100)}..."`);
 
 	if (!datastore.has(url.toString(), contentRaw)) {
@@ -155,9 +154,7 @@ export const condense = async (
 			model: selectedModel,
 			reasoning: reasoning,
 		});
-		const title = titleSelector
-			? document.querySelector(titleSelector)?.textContent?.trim()
-			: null;
+		const title = titleSelector ? $(titleSelector)?.text()?.trim() : null;
 		if (typeof title === "undefined") {
 			throw new Error("Title selector not found");
 		}
@@ -172,7 +169,7 @@ export const condense = async (
 
 	const feed: JSONFeed = {
 		version: "https://jsonfeed.org/version/1.1",
-		title: title || document.title || DEFAULT_TITLE,
+		title: title || $("title")?.text()?.trim() || DEFAULT_TITLE,
 		home_page_url: url.toString(),
 		items: summaries.map((s) => {
 			const createdAt = DateTime.fromSQL(s.created_at, { zone: "utc" });
@@ -196,9 +193,7 @@ export const condense = async (
 	if (iconUrl) {
 		feed.icon = iconUrl;
 	} else {
-		const favicon = document
-			.querySelector('link[rel="icon"]')
-			?.getAttribute("href");
+		const favicon = $("link[rel='icon']")?.attr("href");
 		if (favicon) {
 			if (favicon.includes("://")) {
 				feed.icon = favicon;
