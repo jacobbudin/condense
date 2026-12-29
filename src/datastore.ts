@@ -12,7 +12,7 @@ const CREATE_TABLE = `CREATE TABLE IF NOT EXISTS summaries (
   content_hash TEXT NOT NULL DEFAULT '',
   summary TEXT NOT NULL DEFAULT '',
   created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
-) STRICT`;
+) STRICT`.replace(/\s+/g, " ");
 const HASH_ALGORITHM = "sha256";
 
 const hash = (content: string) => {
