@@ -40,7 +40,7 @@ Summarizing [Jay Peak's ski report](https://digital.jaypeakresort.com/conditions
 >
 > Return only the push notification text itself. Don't provide additional context or formatting.
 
-Outputs [this JSON Feed](https://soft-haze-aaca.self-b3f.workers.dev) with this content:
+Outputs [this JSON Feed](https://feeds.jacobbudin.com/jay-peak) with content like:
 
 > ⚠️ 2 lifts loading: Metro, Taxi; Jet, Bonaventure delayed. Fresh coating overnight, 1-2" today; winds may impact lifts.
 
