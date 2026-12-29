@@ -33,6 +33,7 @@ export interface CondenseOptions {
 	maxItems?: number;
 	timezone?: string;
 	database: Database;
+	prompt?: string;
 	promptFile?: string;
 	model?: string;
 	reasoningEffort?: ChatRequestReasoningEffort;
@@ -98,6 +99,7 @@ export const condense = async (
 		dateFormat = DEFAULT_DATE_FORMAT,
 		maxItems = DEFAULT_MAX_ITEMS,
 		timezone,
+		prompt,
 		promptFile,
 		model,
 		reasoningEffort,
@@ -144,7 +146,7 @@ export const condense = async (
 
 		const promptText = promptFile
 			? readFileSync(promptFile, "utf-8")
-			: DEFAULT_PROMPT;
+			: prompt || DEFAULT_PROMPT;
 		const reasoning: ChatRequestReasoning = {
 			enabled: reasoningEffort !== "none",
 			effort: reasoningEffort,
@@ -252,9 +254,15 @@ const command = define({
 			description: "Path to the database (SQLite) file",
 			default: "cache.sqlite3",
 		},
+		prompt: {
+			type: "string",
+			description: "The prompt to use to generate the summary",
+			conflicts: "promptFile",
+		},
 		promptFile: {
 			type: "string",
 			description: "Path to the prompt file",
+			conflicts: "prompt",
 		},
 		model: {
 			type: "string",
