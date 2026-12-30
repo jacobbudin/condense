@@ -1,6 +1,6 @@
 {
 	"name": "@jacobbudin/condense",
-	"version": "0.12.5",
+	"version": "0.13.0",
 	"homepage": "https://github.com/jacobbudin/condense#readme",
 	"description": "Condense scrapes and summarizes web content into a JSON Feed",
 	"license": "MIT",
