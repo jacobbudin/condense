@@ -130,8 +130,8 @@ export const condense = async (
 		throw new Error("No content found");
 	}
 
-	const contentRaw = turndown.turndown(content.text());
-	console.log(`Found "${contentRaw.substring(0, 100)}..."`);
+	const contentRaw = turndown.turndown(content.html());
+  console.log(`Found "${contentRaw.substring(0, 100)}..."`);
 
 	if (!(await datastore.has(url.toString(), contentRaw))) {
 		console.log(`Summarizing new content`);
