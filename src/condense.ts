@@ -94,6 +94,7 @@ export const condense = async (
 		title,
 		database,
 		contentSelector,
+		selectMode,
 		titleSelector,
 		iconUrl,
 		dateFormat = DEFAULT_DATE_FORMAT,
@@ -130,10 +131,13 @@ export const condense = async (
 		throw new Error("No content found");
 	}
 
-	const contentHtml = $(content)
-		.map((_, el) => $(el).html())
-		.toArray()
-		.join("\n\n");
+	const contentHtml =
+		selectMode === "all"
+			? $(content)
+					.map((_, el) => $(el).html())
+					.toArray()
+					.join("\n\n")
+			: $(content).html();
 
 	const contentRaw = turndown.turndown(contentHtml);
 	console.log(`Found "${contentRaw.substring(0, 100)}..."`);
@@ -230,6 +234,12 @@ const command = define({
 		contentSelector: {
 			type: "string",
 			description: `CSS selector for the item's content (default: ${DEFAULT_SELECTORS.join(", ")})`,
+		},
+		selectMode: {
+			type: "string",
+			description: `Select mode for the item's content, whether to select the first matching element or all elements`,
+			choices: ["first", "all"],
+			default: "first",
 		},
 		titleSelector: {
 			type: "string",
