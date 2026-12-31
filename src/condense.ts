@@ -130,10 +130,14 @@ export const condense = async (
 		throw new Error("No content found");
 	}
 
-	const contentRaw = turndown.turndown(content.html());
+	const contentHtml = $(content)
+		.map((_, el) => $(el).html())
+		.toArray()
+		.join("\n\n");
+
+	const contentRaw = turndown.turndown(contentHtml);
 	console.log(`Found "${contentRaw.substring(0, 100)}..."`);
 
-  console.log(contentRaw);
 	if (!(await datastore.has(url.toString(), contentRaw))) {
 		console.log(`Summarizing new content`);
 		if (promptFile && !existsSync(promptFile)) {

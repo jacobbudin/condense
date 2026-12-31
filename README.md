@@ -48,6 +48,10 @@ Now that the summaries are assembled in a JSON Feed, I can add it to my iOS home
 
 ## Recommendations
 
+### Selectors
+
+You can provide multiple selectors by comma separating them and use [Cheerio's "beyond standard CSS" syntax](https://cheerio.js.org/docs/basics/selecting/#beyond-standard-css).
+
 ### Models
 
 Compare recently-released, inexpensive text models ([sorted by most popular](https://openrouter.ai/models?input_modalities=text&max_output_price=0.5&max_age_days=180&order=top-weekly)) using [OpenRouter's chat feature](https://openrouter.ai/workspaces/default/chat).
