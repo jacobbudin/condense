@@ -36,7 +36,7 @@ Summarizing [Jay Peak's ski report](https://digital.jaypeakresort.com/conditions
 
 > Summarize today's ski mountain report. Focus on any new snow yesterday and overnight and anticipated snow today (if any), number of open trails (if not available, open lifts instead), as well as important notices such as expected wind holds, operating delays, or lift closures. If there's an important news update at the top of the report, mention it at the beginning. Ignore information intended for uphill/backcountry/nordic skiers. Ignore weather information unless it's severe. Don't mention carpet lifts, but include them in lift total numbers. Don't provide lift hours unless they're unusual.
 >
-> Format the information like a push notification, 24 words or fewer. If there are significant wind holds, closures, or similar adverse warnings, prefix the summary with an emoji that reflects the kind and severity. Otherwise no emojis. Ignore any deals and events.
+> Format the information like a push notification, 25 words or fewer. If there are significant wind holds, closures, or similar adverse warnings, prefix the summary with an emoji that reflects the kind and severity. Otherwise no emojis. Ignore any deals and events.
 >
 > Return only the push notification text itself. Don't provide additional context or formatting.
 
