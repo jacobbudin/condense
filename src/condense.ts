@@ -15,11 +15,17 @@ import { createDatastore, type Database } from "./datastore";
 
 dotenv.config();
 
+enum SELECT_MODE {
+	all = "all",
+	first = "first",
+}
+
 const DEFAULT_DATE_FORMAT = "ccc., LLL. d, y 'at' ha";
 const DEFAULT_MAX_ITEMS = 5;
 const DEFAULT_MODEL = process.env.OPENROUTER_MODEL;
 const DEFAULT_PROMPT = "Summarize this text";
 const DEFAULT_REASONING_EFFORT = process.env.OPENROUTER_EFFORT_REASONING;
+const DEFAULT_SELECT_MODE = SELECT_MODE.first;
 const DEFAULT_SELECTORS = ["main", "body"];
 const DEFAULT_TIMEZONE = process.env.TIMEZONE || "local";
 const DEFAULT_TITLE = "Untitled";
@@ -27,6 +33,7 @@ const DEFAULT_TITLE = "Untitled";
 export interface CondenseOptions {
 	title?: string;
 	contentSelector?: string;
+	selectMode?: keyof typeof SELECT_MODE;
 	titleSelector?: string;
 	iconUrl?: string;
 	dateFormat?: string;
@@ -94,7 +101,7 @@ export const condense = async (
 		title,
 		database,
 		contentSelector,
-		selectMode,
+		selectMode = DEFAULT_SELECT_MODE,
 		titleSelector,
 		iconUrl,
 		dateFormat = DEFAULT_DATE_FORMAT,
@@ -236,10 +243,10 @@ const command = define({
 			description: `CSS selector for the item's content (default: ${DEFAULT_SELECTORS.join(", ")})`,
 		},
 		selectMode: {
-			type: "string",
+			type: "enum",
 			description: `Select mode for the item's content, whether to select the first matching element or all elements`,
-			choices: ["first", "all"],
-			default: "first",
+			choices: Object.values(SELECT_MODE),
+			default: DEFAULT_SELECT_MODE,
 		},
 		titleSelector: {
 			type: "string",
